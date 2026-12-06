@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微信登入 Demo</title>
+<style>
+  :root { --wx:#07c160; }
+  body { font-family: system-ui, "Microsoft JhengHei", sans-serif; max-width: 520px; margin: 48px auto; padding: 0 16px; color: #1a1a1a; }
+  h1 { font-size: 22px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .real { background:#e6f9ee; color:#07663a; }
+  .mock { background:#fff3cd; color:#8a6d00; }
+  button { background: var(--wx); color:#fff; border:0; padding:12px 22px; border-radius:8px; font-size:16px; cursor:pointer; }
+  button:hover { filter: brightness(.95); }
+  .card { border:1px solid #e5e5e5; border-radius:12px; padding:20px; margin-top:20px; }
+  .avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; background:#eee; }
+  table { border-collapse: collapse; width:100%; font-size:14px; margin-top:12px; }
+  td { border-bottom:1px solid #eee; padding:6px 8px; vertical-align:top; }
+  td:first-child { color:#666; width:120px; }
+  code { background:#f5f5f5; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>微信登入 Demo <span id="mode" class="badge"></span></h1>
+<div id="result"></div>
+
+<script>
+async function loadMode() {
+  try {
+    const c = await (await fetch('/config')).json();
+    const el = document.getElementById('mode');
+    if (c.real) { el.textContent = 'REAL · appid ' + c.appid; el.className = 'badge real'; }
+    else { el.textContent = 'MOCK 本機模擬'; el.className = 'badge mock'; }
+  } catch (e) {}
+}
+
+function loggedOutView() {
+  document.getElementById('result').innerHTML =
+    `<p>點下方按鈕走微信 OAuth2（<code>snsapi_login</code>）登入流程。</p>
+     <p><button id="login">使用微信登入</button></p>`;
+  document.getElementById('login').onclick = () => { location.href = '/login'; };
+}
+
+function loggedInView(info) {
+  const rows = Object.entries(info).map(([k, v]) =>
+    `<tr><td>${k}</td><td>${typeof v === 'object' ? JSON.stringify(v) : String(v)}</td></tr>`).join('');
+  document.getElementById('result').innerHTML =
+    `<div class="card">
+       <strong>✅ 已登入</strong>
+       <div style="margin-top:12px;display:flex;align-items:center;gap:14px">
+         ${info.headimgurl ? `<img class="avatar" src="${info.headimgurl}">` : '<div class="avatar"></div>'}
+         <div><div style="font-size:18px;font-weight:600">${info.nickname || '(無暱稱)'}</div>
+         <div style="color:#666;font-size:13px">openid: ${info.openid || ''}</div></div>
+       </div>
+       <table>${rows}</table>
+       <p style="margin-top:16px"><button id="logout" style="background:#888">登出</button></p>
+     </div>`;
+  document.getElementById('logout').onclick = async () => {
+    await fetch('/logout', { headers: { Accept: 'application/json' } });
+    render();
+  };
+}
+
+async function render() {
+  const { user } = await (await fetch('/me')).json();
+  if (user) loggedInView(user); else loggedOutView();
+}
+
+loadMode(); render();
+</script>
+</body>
+</html>

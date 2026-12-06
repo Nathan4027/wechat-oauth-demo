@@ -1,0 +1,17 @@
+# Render blueprint. Create service: Render dashboard -> New -> Blueprint, point at this repo.
+# Secrets (WECHAT_APPID / WECHAT_SECRET) are NOT here — set them in the dashboard (sync:false).
+services:
+  - type: web
+    name: wechat-oauth-demo
+    runtime: node
+    plan: free
+    buildCommand: "" # zero deps, nothing to build
+    startCommand: node server.js
+    envVars:
+      - key: WECHAT_APPID
+        sync: false   # fill in Render dashboard
+      - key: WECHAT_SECRET
+        sync: false   # fill in Render dashboard
+      - key: BASE_URL
+        sync: false   # e.g. https://wechat-oauth-demo.onrender.com (your real URL)
+      # PORT is provided by Render automatically; server.js reads process.env.PORT.

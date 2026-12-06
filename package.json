@@ -1,0 +1,13 @@
+{
+  "name": "wechat-oauth-demo",
+  "version": "1.0.0",
+  "description": "WeChat website login (OAuth2 snsapi_login) demo, zero-dep Node server.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}
